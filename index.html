@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LPU — Home</title>
+
+  <!--
+    Single-file professional school website
+    - Clean, structured HTML
+    - Internal CSS and JS
+    - Responsive topbar + navbar
+    - Sections: Home, About, Courses, Admissions, Faculty, Events, Gallery, Contact
+    - Course detail panel (single-file "course pages")
+    - Form validation & interactive features
+    - Well-commented for beginners
+  -->
+
+  <style>
+    /* ===========================
+       BASE / LAYOUT
+       =========================== */
+    :root{
+      --navy:#0b3d91;        /* primary */
+      --teal:#0fb6b0;        /* accent */
+      --muted:#6b7280;
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --radius:12px;
+      --max-width:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:#12202b;
+      background:var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+    }
+    .container{
+      max-width:var(--max-width);
+      margin:0 auto;
+      padding:0 20px;
+    }
+
+    /* ===========================
+       TOPBAR (small info bar above nav)
+       =========================== */
+    .topbar{
+      background: linear-gradient(90deg, rgba(11,61,145,0.06), rgba(15,182,176,0.03));
+      font-size:13px;
+      color:var(--muted);
+    }
+    .topbar .container{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding:8px 20px;
+    }
+    .topbar .left{display:flex;gap:16px;align-items:center}
+    .topbar a{color:var(--muted); text-decoration:none}
+    .topbar a:hover{color:var(--navy)}
+
+    /* ===========================
+       NAVBAR
+       =========================== */
+    header.site-header{
+      background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));
+      position:sticky;top:0;z-index:120;
+      box-shadow:0 6px 18px rgba(10,20,40,0.06);
+      backdrop-filter: blur(6px);
+    }
+    .nav-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand .logo{
+      width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--navy),var(--teal));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+      box-shadow:0 6px 18px rgba(15,182,176,0.12);
+    }
+    .brand .title{font-size:18px;font-weight:700;color:var(--navy)}
+    nav.primary{display:flex;gap:18px;align-items:center}
+    nav.primary a{
+      color:var(--navy);text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600;
+    }
+    nav.primary a:hover, nav.primary a.active{
+      background:linear-gradient(90deg, rgba(11,61,145,0.06), rgba(15,182,176,0.06));
+      color:var(--navy);
+    }
+    .cta{
+      display:inline-flex;gap:8px;align-items:center;
+    }
+    .btn{
+      display:inline-block;padding:10px 16px;border-radius:999px;border:none;background:var(--teal);color:white;font-weight:700;
+      cursor:pointer;text-decoration:none;
+      box-shadow:0 8px 26px rgba(15,182,176,0.14);
+      transition:transform .18s ease, box-shadow .18s ease, opacity .18s;
+    }
+    .btn:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(11,61,145,0.12)}
+    .outline{
+      background:transparent;border:2px solid rgba(11,61,145,0.06);color:var(--navy);padding:8px 12px;border-radius:10px;font-weight:600;
+    }
+
+    /* Mobile burger */
+    .burger{display:none;background:none;border:0;font-size:20px;cursor:pointer}
+    @media (max-width:900px){
+      nav.primary{display:none}
+      .burger{display:block}
+    }
+
+    /* ===========================
+       HERO / HOME
+       =========================== */
+    .hero{
+      padding:60px 20px;
+      display:flex;align-items:center;gap:30px;justify-content:center;
+      background: linear-gradient(180deg, rgba(15,182,176,0.06), rgba(11,61,145,0.02));
+    }
+    .hero-grid{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;max-width:var(--max-width);margin:0 auto;width:100%}
+    .hero-card{background:var(--card);padding:32px;border-radius:var(--radius);box-shadow:0 12px 36px rgba(9,30,66,0.06)}
+    .hero h1{font-size:32px;margin:0 0 12px;color:var(--navy)}
+    .hero p{color:var(--muted);margin:0 0 20px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .stat-row{display:flex;gap:18px;margin-top:22px}
+    .stat{background:linear-gradient(90deg, rgba(11,61,145,0.04), rgba(15,182,176,0.03));padding:12px;border-radius:10px;min-width:110px;text-align:center}
+    .stat .num{font-weight:800;color:var(--navy);font-size:18px}
+    .stat .lbl{font-size:13px;color:var(--muted)}
+
+    .hero-visual{
+      border-radius:16px;padding:18px;background:linear-gradient(135deg,#fff 0%, #f8fbfd 100%);box-shadow:0 10px 40px rgba(11,61,145,0.06);
+      min-height:260px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;
+    }
+    .hero-visual .image{
+      width:100%;height:160px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--navy));color:white;display:flex;align-items:center;justify-content:center;font-size:16px;
+    }
+
+    /* ===========================
+       SECTION: ABOUT, COURSES, ADMISSIONS...
+       =========================== */
+    section.page{
+      padding:56px 20px;
+    }
+    section .container{padding:0}
+    .section-head{max-width:820px;margin:0 auto 26px;text-align:center}
+    .section-head h2{margin:0;font-size:26px;color:var(--navy)}
+    .section-head p{color:var(--muted);margin-top:8px}
+
+    /* Courses grid */
+    .courses-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .course{
+      background:var(--card);padding:20px;border-radius:14px;box-shadow:0 8px 30px rgba(12,32,66,0.04);
+      display:flex;flex-direction:column;gap:12px;min-height:180px;
+    }
+    .course .icon{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--navy),var(--teal));color:white;display:flex;align-items:center;justify-content:center;font-size:22px}
+    .course h3{margin:0;color:var(--navy);font-size:18px}
+    .course p{margin:0;color:var(--muted);flex:1}
+    .course .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .link{color:var(--navy);text-decoration:none;font-weight:700}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* Course detail panel (single-file "page") */
+    .detail-panel{
+      margin-top:18px;background:linear-gradient(180deg, #fff, #fbfdff);border-radius:12px;padding:20px;box-shadow:0 16px 48px rgba(9,30,66,0.06);
+      display:none;
+    }
+
+    /* Faculty grid */
+    .faculty-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .staff{background:var(--card);padding:16px;border-radius:12px;text-align:center;box-shadow:0 8px 24px rgba(12,32,66,0.04)}
+    .avatar{width:92px;height:92px;border-radius:12px;background:linear-gradient(135deg, #e9f7f6, #dff3f2);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--navy);font-size:22px;margin:0 auto 10px}
+
+    /* Events */
+    .events-list{display:grid;gap:12px}
+    .event{background:var(--card);padding:14px;border-radius:10px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(12,32,66,0.04)}
+    .event .date{background:linear-gradient(180deg,var(--navy),var(--teal));color:white;padding:10px 12px;border-radius:10px;font-weight:700}
+
+    /* Gallery (simple responsive) */
+    .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .gallery-item{height:120px;border-radius:10px;background:linear-gradient(135deg,#e6eef5,#f8fbfd);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+
+    /* Contact form */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    input[type="text"], input[type="email"], textarea, input[type="tel"]{
+      padding:10px;border-radius:8px;border:1px solid #e6eef5;background:#fff;outline:none;font-size:14px;
+    }
+    textarea{min-height:120px;resize:vertical}
+    .form-note{color:var(--muted);font-size:13px;margin-top:8px}
+
+    /* Footer */
+    footer.site-footer{background:#0b2f5f;color:white;padding:28px 20px;margin-top:36px;border-radius:12px 12px 0 0}
+    footer .container{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+    footer a{color:rgba(255,255,255,.9);text-decoration:none}
+
+    /* Responsive adjustments */
+    @media (max-width:1000px){
+      .hero-grid{grid-template-columns:1fr 1fr}
+      .courses-grid{grid-template-columns:repeat(2,1fr)}
+      .faculty-grid{grid-template-columns:repeat(2,1fr)}
+      .gallery-grid{grid-template-columns:repeat(2,1fr)}
+      .form-grid{grid-template-columns:1fr}
+    }
+    @media (max-width:700px){
+      .hero-grid{grid-template-columns:1fr}
+      .hero{padding:36px 14px}
+      .stat-row{flex-wrap:wrap}
+      .topbar .container{flex-direction:column;align-items:flex-start;gap:6px}
+      .courses-grid{grid-template-columns:1fr}
+      .faculty-grid{grid-template-columns:1fr}
+      .gallery-grid{grid-template-columns:1fr}
+    }
+
+    /* Small helpers & animations */
+    .fade-in{animation:fadeIn .6s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .hidden{display:none}
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR: contact / quick links -->
+  <div class="topbar" role="banner">
+    <div class="container">
+      <div class="left">
+        <div class="muted">📞 +1 (555) 123-4567</div>
+        <div class="muted">📧 admissions@harmonyvalley.edu</div>
+      </div>
+      <div class="right">
+        <a href="#admissions">Apply</a> &nbsp; • &nbsp;
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV / HEADER -->
+  <header class="site-header" role="navigation" aria-label="Main navigation">
+    <div class="nav-row container">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">HV</div>
+        <div>
+          <div class="title">Lovely Proffesional School</div>
+          <div class="small muted" style="font-size:12px">Excellence in learning since 1994</div>
+        </div>
+      </div>
+
+      <!-- Primary nav - hidden on small screens -->
+      <nav class="primary" id="primaryNav" aria-label="Primary">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#courses" class="nav-link">Courses</a>
+        <a href="#admissions" class="nav-link">Admissions</a>
+        <a href="#faculty" class="nav-link">Faculty</a>
+        <a href="#events" class="nav-link">Events</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="cta">
+        <a href="#admissions" class="btn" title="Apply Now">Apply Now</a>
+        <!-- Burger for mobile -->
+        <button class="burger" id="burger" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+      </div>
+    </div>
+
+    <!-- Mobile menu (hidden by default) -->
+    <div id="mobileMenu" class="hidden" style="padding:12px 20px;background:linear-gradient(180deg,rgba(255,255,255,0.98),#fff)">
+      <nav aria-label="Mobile Primary">
+        <a href="#home" class="nav-link">Home</a><br/>
+        <a href="#about" class="nav-link">About</a><br/>
+        <a href="#courses" class="nav-link">Courses</a><br/>
+        <a href="#admissions" class="nav-link">Admissions</a><br/>
+        <a href="#faculty" class="nav-link">Faculty</a><br/>
+        <a href="#events" class="nav-link">Events</a><br/>
+        <a href="#gallery" class="nav-link">Gallery</a><br/>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO / HOME -->
+  <main id="maincontent">
+    <section id="home" class="hero" aria-labelledby="homeTitle">
+      <div class="hero-grid container">
+        <!-- left: intro -->
+        <div class="hero-card fade-in" role="region" aria-labelledby="homeTitle">
+          <h1 id="homeTitle">Inspiring Minds. Building Futures.</h1>
+          <p>Lovely Proffesional School combines strong academics, character education, and modern skills to prepare students for success.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#admissions">Apply</a>
+            <button class="outline" onclick="scrollToSection('courses')">Explore Courses</button>
+            <button class="outline" onclick="toggleCampusTour()">Campus Tour</button>
+          </div>
+
+          <div class="stat-row" aria-hidden="true">
+            <div class="stat"><div class="num">1200+</div><div class="lbl">Students</div></div>
+            <div class="stat"><div class="num">85</div><div class="lbl">Faculty</div></div>
+            <div class="stat"><div class="num">30+</div><div class="lbl">Clubs & Activities</div></div>
+          </div>
+        </div>
+
+        <!-- right: visual / quick links -->
+        <aside class="hero-visual fade-in" aria-hidden="true">
+          <div class="image">[Hero Image — Campus life]</div>
+          <div style="display:flex;gap:8px;margin-top:6px;width:100%;justify-content:center">
+            <a class="small link" href="#events">Upcoming Events</a>
+            <span class="small muted">|</span>
+            <a class="small link" href="#faculty">Meet Our Faculty</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="page" aria-labelledby="aboutTitle">
+      <div class="section-head container">
+        <h2 id="aboutTitle">About Lovely Proffesional School</h2>
+        <p>We are committed to an inclusive, student-centered education that nurtures curiosity and achievement.</p>
+      </div>
+
+      <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 380px;gap:26px;align-items:start">
+          <div style="background:var(--card);padding:22px;border-radius:12px;box-shadow:0 10px 30px rgba(9,30,66,0.04)">
+            <h3 style="margin-top:0;color:var(--navy)">Our Mission</h3>
+            <p class="muted">To foster lifelong learners who are critical thinkers, compassionate citizens, and confident leaders.</p>
+
+            <h4 style="color:var(--navy);margin-top:18px">Core Values</h4>
+            <ul style="color:var(--muted);line-height:1.8">
+              <li>Academic Excellence</li>
+              <li>Integrity and Respect</li>
+              <li>Creativity and Innovation</li>
+              <li>Community and Service</li>
+            </ul>
+          </div>
+
+          <aside style="background:linear-gradient(135deg,var(--teal),var(--navy));color:white;padding:22px;border-radius:12px;box-shadow:0 10px 30px rgba(9,30,66,0.06)">
+            <h4 style="margin:0">Quick Facts</h4>
+            <p style="font-weight:700;font-size:20px;margin:10px 0">Established 1994</p>
+            <p class="small">Accredited • Safe campus • Strong alumni network</p>
+            <div style="margin-top:14px">
+              <a class="btn" href="#admissions">Request Info</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- COURSES -->
+    <section id="courses" class="page" aria-labelledby="coursesTitle">
+      <div class="section-head container">
+        <h2 id="coursesTitle">Programs & Courses</h2>
+        <p>We offer a broad curriculum with advanced pathways and practical labs.</p>
+      </div>
+
+      <div class="container">
+        <div class="courses-grid">
+          <!-- Course card (example) -->
+          <article class="course" data-code="WEB">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="icon">🌐</div>
+              <div>
+                <h3>Web Development</h3>
+                <div class="small muted">Full stack fundamentals • Projects</div>
+              </div>
+            </div>
+            <p>Hands-on training in HTML, CSS, JavaScript, and backend basics to build real websites and apps.</p>
+            <div class="foot">
+              <span class="small muted">Duration: 1 year</span>
+              <a href="#" class="link" onclick="openCourse(event,'WEB')">View Details →</a>
+            </div>
+          </article>
+
+          <article class="course" data-code="AI">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="icon">🤖</div>
+              <div>
+                <h3>AI & Machine Learning</h3>
+                <div class="small muted">Data projects • Ethics</div>
+              </div>
+            </div>
+            <p>Build intuition for ML models, data processing, and ethical AI through student projects.</p>
+            <div class="foot">
+              <span class="small muted">Duration: 1 year</span>
+              <a href="#" class="link" onclick="openCourse(event,'AI')">View Details →</a>
+            </div>
+          </article>
+
+          <article class="course" data-code="DS">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="icon">🔬</div>
+              <div>
+                <h3>Science & Research</h3>
+                <div class="small muted">Labs • Inquiry</div>
+              </div>
+            </div>
+            <p>Rigorous science curriculum with modern labs and research mentorship for curious students.</p>
+            <div class="foot">
+              <span class="small muted">Duration: Multi-year</span>
+              <a href="#" class="link" onclick="openCourse(event,'DS')">View Details →</a>
+            </div>
+          </article>
+
+          <article class="course" data-code="ART">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="icon">🎨</div>
+              <div>
+                <h3>Arts & Design</h3>
+                <div class="small muted">Visual arts • Design thinking</div>
+              </div>
+            </div>
+            <p>Studio-based art & design courses encouraging creativity, portfolio building, and exhibitions.</p>
+            <div class="foot">
+              <span class="small muted">Duration: Ongoing</span>
+              <a href="#" class="link" onclick="openCourse(event,'ART')">View Details →</a>
+            </div>
+          </article>
+
+          <article class="course" data-code="BUS">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="icon">💼</div>
+              <div>
+                <h3>Business & Entrepreneurship</h3>
+                <div class="small muted">Startups • Finance basics</div>
+              </div>
+            </div>
+            <p>Practical business skills with mentorship, market projects, and pitch events.</p>
+            <div class="foot">
+              <span class="small muted">Duration: 1 year</span>
+              <a href="#" class="link" onclick="openCourse(event,'BUS')">View Details →</a>
+            </div>
+          </article>
+
+          <article class="course" data-code="LANG">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="icon">🗣️</div>
+              <div>
+                <h3>Languages & Humanities</h3>
+                <div class="small muted">Global perspectives</div>
+              </div>
+            </div>
+            <p>Strong humanities program promoting global awareness, debate, and communication skills.</p>
+            <div class="foot">
+              <span class="small muted">Duration: Multi-year</span>
+              <a href="#" class="link" onclick="openCourse(event,'LANG')">View Details →</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Course detail panel: dynamic single-file replacement for course "page" -->
+        <div id="courseDetail" class="detail-panel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ADMISSIONS -->
+    <section id="admissions" class="page" aria-labelledby="admissionsTitle">
+      <div class="section-head container">
+        <h2 id="admissionsTitle">Admissions & Enrollment</h2>
+        <p>Clear, transparent steps to apply and join Lovely Proffesional School.</p>
+      </div>
+
+      <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+          <div style="background:var(--card);padding:20px;border-radius:12px;box-shadow:0 10px 30px rgba(9,30,66,0.04)">
+            <h3 style="margin-top:0">How to Apply</h3>
+            <ol style="color:var(--muted);line-height:1.8">
+              <li>Review program & eligibility on the Courses page.</li>
+              <li>Complete the online application form (below) or request a brochure.</li>
+              <li>Submit transcripts and reference (if required).</li>
+              <li>Attend an interview or placement assessment (as instructed).</li>
+              <li>Receive decision and confirm enrollment.</li>
+            </ol>
+            <p class="form-note">Admissions are rolling. Contact admissions@harmonyvalley.edu for deadlines.</p>
+            <div style="margin-top:14px">
+              <a class="btn" href="#contact">Request Brochure</a>
+            </div>
+          </div>
+
+          <aside style="background:linear-gradient(180deg,#fff,#fbfdff);padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(9,30,66,0.04)">
+            <h4 style="margin:0 0 8px">Open Days</h4>
+            <p class="muted">Visit the campus on Saturday tours or schedule a private tour.</p>
+            <div style="margin-top:12px">
+              <a class="outline" href="#events">See Events</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- FACULTY -->
+    <section id="faculty" class="page" aria-labelledby="facultyTitle">
+      <div class="section-head container">
+        <h2 id="facultyTitle">Our Faculty</h2>
+        <p>Experienced educators dedicated to student success.</p>
+      </div>
+
+      <div class="container">
+        <div class="faculty-grid">
+          <div class="staff">
+            <div class="avatar">AL</div>
+            <h4 style="margin:8px 0 4px">Alice Lawrence</h4>
+            <div class="small muted">Head of School</div>
+            <p class="muted small" style="margin-top:8px">20+ years in education leadership, passionate about school culture.</p>
+          </div>
+
+          <div class="staff">
+            <div class="avatar">RM</div>
+            <h4 style="margin:8px 0 4px">Rahul Mehta</h4>
+            <div class="small muted">STEM Coordinator</div>
+            <p class="muted small" style="margin-top:8px">Leads robotics, science labs and hands-on learning experiences.</p>
+          </div>
+
+          <div class="staff">
+            <div class="avatar">SP</div>
+            <h4 style="margin:8px 0 4px">Sofia Perez</h4>
+            <div class="small muted">Arts & Design Lead</div>
+            <p class="muted small" style="margin-top:8px">Supports creativity, exhibitions and portfolio development.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVENTS -->
+    <section id="events" class="page" aria-labelledby="eventsTitle">
+      <div class="section-head container">
+        <h2 id="eventsTitle">Upcoming Events</h2>
+        <p>Join our school community at these events.</p>
+      </div>
+
+      <div class="container">
+        <div class="events-list">
+          <div class="event">
+            <div class="date">May 20</div>
+            <div>
+              <strong>Open House</strong>
+              <div class="small muted">Campus tours • Meet faculty • Q&A</div>
+            </div>
+          </div>
+
+          <div class="event">
+            <div class="date">Jun 02</div>
+            <div>
+              <strong>Science Fair</strong>
+              <div class="small muted">Student projects and demos</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="page" aria-labelledby="galleryTitle">
+      <div class="section-head container">
+        <h2 id="galleryTitle">Gallery</h2>
+        <p>A glimpse into campus life and learning.</p>
+      </div>
+
+      <div class="container">
+        <div class="gallery-grid">
+          <div class="gallery-item">Campus</div>
+          <div class="gallery-item">Labs</div>
+          <div class="gallery-item">Events</div>
+          <div class="gallery-item">Art</div>
+          <div class="gallery-item">Sports</div>
+          <div class="gallery-item">Graduation</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="page" aria-labelledby="contactTitle">
+      <div class="section-head container">
+        <h2 id="contactTitle">Contact Admissions</h2>
+        <p>Have questions? Send us a message and we'll respond promptly.</p>
+      </div>
+
+      <div class="container">
+        <form id="contactForm" class="hero-card" onsubmit="handleSubmit(event)" novalidate>
+          <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+            <h3 style="margin:0">Get in touch</h3>
+            <div class="muted small">Prefer phone? Call +1 (555) 123-4567</div>
+          </div>
+
+          <div style="margin-top:12px" class="form-grid">
+            <div class="field">
+              <label for="fullName">Full name</label>
+              <input id="fullName" name="fullName" type="text" placeholder="Jane Doe" required />
+              <div class="muted small" id="err-name" style="display:none;color:#b91c1c">Please enter your name.</div>
+            </div>
+
+            <div class="field">
+              <label for="emailAddr">Email address</label>
+              <input id="emailAddr" name="email" type="email" placeholder="you@example.com" required />
+              <div class="muted small" id="err-email" style="display:none;color:#b91c1c">Please enter a valid email.</div>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone (optional)</label>
+              <input id="phone" name="phone" type="tel" placeholder="+1 555 123 4567" />
+              <div class="muted small" id="err-phone" style="display:none;color:#b91c1c">Please enter a valid phone number.</div>
+            </div>
+
+            <div class="field">
+              <label for="interest">Interested program</label>
+              <input id="interest" name="interest" type="text" placeholder="e.g., Web Development" />
+            </div>
+
+            <div style="grid-column:1 / -1;">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" placeholder="Tell us about your questions..." required></textarea>
+              <div class="muted small" id="err-msg" style="display:none;color:#b91c1c">Please enter a message.</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:14px;align-items:center">
+            <button class="btn" type="submit">Send Message</button>
+            <button type="button" class="outline" onclick="resetForm()">Reset</button>
+            <div class="form-note">We reply within 2 business days.</div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" role="contentinfo">
+      <div class="container">
+        <div>&copy; <strong>Lovely Proffesional School</strong> — All rights reserved.</div>
+        <div>
+          <a href="#privacy" class="muted">Privacy</a> &nbsp; • &nbsp;
+          <a href="#terms" class="muted">Terms</a> &nbsp; • &nbsp;
+          <span class="muted">123 Harmony Lane, YourCity</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===========================
+       SCRIPT: interactions & form validation
+       =========================== -->
+  <script>
+    /* =========
+       Helper: smooth scroll to section by id
+       ========= */
+    function scrollToSection(id){
+      const el = document.getElementById(id);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    /* =========
+       Mobile menu toggle
+       ========= */
+    (function(){
+      const burger = document.getElementById('burger');
+      const mobileMenu = document.getElementById('mobileMenu');
+      burger && burger.addEventListener('click', function(){
+        const expanded = this.getAttribute('aria-expanded') === 'true';
+        this.setAttribute('aria-expanded', String(!expanded));
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      // close mobile menu when a link is clicked
+      mobileMenu && mobileMenu.addEventListener('click', function(e){
+        if(e.target.tagName === 'A'){
+          mobileMenu.classList.add('hidden');
+          burger.setAttribute('aria-expanded','false');
+        }
+      });
+
+      // highlight nav links on scroll (basic)
+      const navLinks = Array.from(document.querySelectorAll('a.nav-link'));
+      function setActiveLink(){
+        const offset = window.scrollY + 110; // header offset
+        let current = null;
+        ['home','about','courses','admissions','faculty','events','gallery','contact'].forEach(id=>{
+          const el = document.getElementById(id);
+          if(el && el.offsetTop <= offset) current = id;
+        });
+        navLinks.forEach(a=>{
+          a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+        });
+      }
+      window.addEventListener('scroll', setActiveLink,{passive:true});
+      setActiveLink();
+    })();
+
+    /* =========
+       Course detail loader: shows a detail panel (acts like separate course pages)
+       ========= */
+    const courseDatabase = {
+      'WEB': {
+        title:'Web Development — Full Stack',
+        intro:'Learn to design, develop and deploy modern web applications.',
+        bullets:[
+          'HTML5, CSS3, Responsive Design',
+          'JavaScript, Frontend Frameworks',
+          'Backend basics (Node.js) & Databases',
+          'Capstone project & deployment'
+        ],
+        duration:'1 year',
+        contact:'webdept@harmonyvalley.edu'
+      },
+      'AI': {
+        title:'AI & Machine Learning',
+        intro:'Foundational machine learning, applied projects and ethical AI practices.',
+        bullets:[
+          'Data handling & visualization',
+          'Supervised & unsupervised models',
+          'Model evaluation and deployment',
+          'Ethics and responsible AI'
+        ],
+        duration:'1 year',
+        contact:'aidept@harmonyvalley.edu'
+      },
+      'DS': {
+        title:'Science & Research Program',
+        intro:'Inquiry-driven science education with lab research opportunities.',
+        bullets:[
+          'Laboratory skills and safety',
+          'Research projects with mentors',
+          'Interdisciplinary science modules',
+          'Preparation for science competitions'
+        ],
+        duration:'Multi-year',
+        contact:'science@harmonyvalley.edu'
+      },
+      'ART': {
+        title:'Arts & Design',
+        intro:'Studio practice, digital design and portfolio development.',
+        bullets:[
+          'Drawing, painting & mixed media',
+          'Digital tools for design',
+          'Exhibitions & critiques',
+          'Portfolio & college prep'
+        ],
+        duration:'Ongoing',
+        contact:'arts@harmonyvalley.edu'
+      },
+      'BUS': {
+        title:'Business & Entrepreneurship',
+        intro:'Business fundamentals, startup thinking and project-based learning.',
+        bullets:[
+          'Marketing & finance basics',
+          'Startup mentorship & pitch events',
+          'Real-world market projects',
+          'Leadership & teamwork'
+        ],
+        duration:'1 year',
+        contact:'business@harmonyvalley.edu'
+      },
+      'LANG': {
+        title:'Languages & Humanities',
+        intro:'Global perspectives, communication and cultural literacy.',
+        bullets:[
+          'Language proficiency tracks',
+          'Literature & critical thinking',
+          'Debate & communication',
+          'Study-abroad pathways'
+        ],
+        duration:'Multi-year',
+        contact:'languages@harmonyvalley.edu'
+      }
+    };
+
+    function openCourse(ev, code){
+      ev && ev.preventDefault();
+      const detail = document.getElementById('courseDetail');
+      const data = courseDatabase[code];
+      if(!data){ detail.innerHTML = '<div class="small muted">Course not found.</div>'; detail.style.display='block'; return; }
+
+      // build HTML for the course detail
+      detail.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px">
+            <h3 style="margin:0 0 6px">${escapeHtml(data.title)}</h3>
+            <p class="muted" style="margin:0 0 10px">${escapeHtml(data.intro)}</p>
+            <ul style="color:var(--muted);line-height:1.8;margin-top:8px">
+              ${data.bullets.map(b=>`<li>${escapeHtml(b)}</li>`).join('')}
+            </ul>
+          </div>
+          <div style="min-width:180px;background:linear-gradient(180deg,#fff,#fbfdff);padding:12px;border-radius:10px;box-shadow:0 8px 20px rgba(9,30,66,0.04)">
+            <div style="font-size:13px;color:var(--muted)">Duration</div>
+            <div style="font-weight:700;margin-top:6px">${escapeHtml(data.duration)}</div>
+            <div style="height:8px"></div>
+            <div style="font-size:13px;color:var(--muted)">Contact</div>
+            <div style="font-weight:700;margin-top:6px;color:var(--navy)">${escapeHtml(data.contact)}</div>
+            <div style="margin-top:12px"><a class="btn" href="#admissions" onclick="scrollToSection('admissions')">Apply to this program</a></div>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">
+          <button class="outline" onclick="closeCourseDetail()">Close</button>
+        </div>
+      `;
+      detail.style.display='block';
+      detail.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    function closeCourseDetail(){ const d=document.getElementById('courseDetail'); d.style.display='none'; d.innerHTML=''; }
+
+    // small helper to avoid XSS (good practice)
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+    /* =========
+       Small campus tour / welcome interactive feature
+       ========= */
+    function toggleCampusTour(){
+      alert('Campus Tour: Join our next Open House on May 20. Visit the Events section for details.');
+    }
+
+    /* =========
+       Form validation & submission (simple, client-side)
+       - Shows inline error messages
+       - Alerts on success, resets form
+       ========= */
+    function handleSubmit(ev){
+      ev.preventDefault();
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('emailAddr').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const msg = document.getElementById('message').value.trim();
+
+      // reset errors
+      ['err-name','err-email','err-phone','err-msg'].forEach(id => document.getElementById(id).style.display='none');
+
+      let ok = true;
+      if(name.length < 2){ document.getElementById('err-name').style.display='block'; ok=false; }
+      if(!validateEmail(email)){ document.getElementById('err-email').style.display='block'; ok=false; }
+      if(phone && !validatePhone(phone)){ document.getElementById('err-phone').style.display='block'; ok=false; }
+      if(msg.length < 6){ document.getElementById('err-msg').style.display='block'; ok=false; }
+
+      if(!ok) return;
+
+      // Simulate success (in a real site you'd POST to server)
+      alert('Thank you, '+name+'! Your message has been received. We will contact you at '+email+'.');
+      document.getElementById('contactForm').reset();
+    }
+
+    function resetForm(){
+      document.getElementById('contactForm').reset();
+      ['err-name','err-email','err-phone','err-msg'].forEach(id => document.getElementById(id).style.display='none');
+    }
+
+    function validateEmail(email){
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    function validatePhone(phone){
+      // simple phone check: digits, spaces, +, -, parentheses allowed (basic)
+      return /^[0-9+\-\s()]{7,20}$/.test(phone);
+    }
+
+    /* =========
+       Accessibility: allow keyboard "Enter" to open course details when a course link has focus
+       ========= */
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ closeCourseDetail(); }
+    });
+
+    // Basic: prevent default on course view anchors (already handled in openCourse)
+    document.querySelectorAll('.course a.link').forEach(a=>{
+      a.addEventListener('click', function(ev){ ev.preventDefault(); });
+    });
+
+  </script>
+</body>
+</html>
